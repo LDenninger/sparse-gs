@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPARSE: Training-Free Splat Pruning And Merging with Ray and Spatial Error Bounds</title>
+  <meta name="description" content="SPARSE prunes and merges a trained 3D Gaussian Splatting scene to a target primitive count, without training images or fine-tuning.">
+  <meta name="citation_title" content="SPARSE: Training-Free Splat Pruning And Merging with Ray and Spatial Error Bounds">
+  <meta name="citation_author" content="Denninger, Luis">
+  <meta name="citation_author" content="Muhle, Dominik">
+  <meta name="citation_author" content="Cremers, Daniel">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_arxiv_id" content="2612.45159">
+  <meta name="citation_doi" content="10.48550/arXiv.2612.45159">
+  <meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2612.45159">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.45159">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="SPARSE: Training-Free Splat Pruning And Merging with Ray and Spatial Error Bounds">
+  <meta property="og:description" content="Luis Denninger, Dominik Muhle and Daniel Cremers. Training-free reduction of 3D Gaussian Splatting scenes without access to the training images.">
+  <link rel="icon" href="sparse-mark.svg" type="image/svg+xml" sizes="any">
+  <link rel="preload" href="static/fonts/stix-two-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="static/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="page.css">
+  <script defer src="static/js/data.js"></script>
+  <script defer src="page.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="SPARSE home">
+      <img src="sparse-mark.svg" width="38" height="38" alt=""><span>SPARSE</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#results">Results</a>
+      <a href="#method">Method</a>
+      <a href="#comparison">Comparisons</a>
+      <a href="#views">Target views</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <header class="intro">
+    <h1><span class="wordmark">SPARSE</span><span class="sr">: </span>Training-Free Splat Pruning And Merging with Ray and Spatial Error Bounds</h1>
+    <p class="authors"><span>Luis Denninger<sup>1</sup></span> <span>Dominik Muhle<sup>1</sup></span> <span>Daniel Cremers<sup>1,2</sup></span></p>
+    <p class="affiliations"><span><sup>1</sup> Technical University of Munich</span> <span><sup>2</sup> Munich Center for Machine Learning</span></p>
+    <div class="resources">
+      <a id="paper" data-arxiv-id="2612.45159" href="https://arxiv.org/pdf/2612.45159" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6"/></svg>Paper<span class="format">PDF</span>
+      </a>
+      <a href="https://arxiv.org/abs/2612.45159" target="_blank" rel="noopener" title="arXiv:2612.45159">
+        <svg viewBox="72.8 0 111.12 111.12" aria-hidden="true">
+          <g stroke="none">
+            <path d="M127.98,55.61l-32.74,38.85c-1.29,1.37-2.08,3.78-1.36,5.5.75,1.8,2.46,2.91,4.4,2.91,1.09,0,1.99-.38,3.16-1.56l40.19-42.71c1.6-1.69,1.62-4.33.04-6.04l-13.68,3.05Z" fill="#aa142d"/>
+            <path d="M127.98,55.61l31.19-38.27c1.49-1.99,2.2-3.03,1.49-4.72-.74-1.77-2.59-3.16-4.48-3.16h0c-1.06,0-1.72.09-3.01,1.11l-38.63,41.76c-1.72,1.84-1.71,4.7.02,6.53l47.79,51.07c1.02,1.05,2.05,1.19,3.14,1.19,1.93,0,3.19-1.14,4.03-2.82.72-1.73-.08-3.44-1.4-5.23l-40.12-47.46" fill="#7c7469"/>
+            <path d="M141.67,52.56L95,2.13S93.29.04,91.48,0s-3.6,1.02-4.34,2.79c-.7,1.69-.2,2.88,1.35,5.1l40.09,48.42" fill="#aa142d"/>
+          </g>
+        </svg>arXiv
+      </a>
+      <a id="code" href="https://github.com/LDenninger/sparse-gs" target="_blank" rel="noopener noreferrer" title="SPARSE on GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.73.083-.73 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.762-1.605-2.665-.3-5.466-1.332-5.466-5.931 0-1.31.465-2.382 1.235-3.222-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.912 1.23 3.222 0 4.612-2.805 5.625-5.475 5.921.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Code
+      </a>
+      <a href="#method">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>Video<span class="format">39 s</span>
+      </a>
+      <a href="#citation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3Q6 3 6 6v3q0 3-4 3 4 0 4 3v3q0 3 3 3m6-18q3 0 3 3v3q0 3 4 3-4 0-4 3v3q0 3-3 3"/></svg>BibTeX
+      </a>
+      <button id="abstract-toggle" aria-expanded="false" aria-controls="abstract">Abstract<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <p id="lead">SPARSE reduces a trained 3D Gaussian Splatting scene to a chosen primitive count using only target camera poses and intrinsics, without training images or fine-tuning.</p>
+    <div id="abstract" hidden><p>Reducing a trained 3D Gaussian Splatting (3DGS) scene to a deployment budget requires two decisions: which primitives contribute little to the chosen views, and which visible neighbors can be represented together. Pruning and merging address these two redundancies, but neither alone preserves quality across scenes at small budgets. We relate both operations to rendering error through bounds on changes in the opacity and color fields. A single removal changes each pixel channel by at most its blending weight. For merging, moment matching minimizes the KL shape term of a spatial field bound. These observations motivate SPARSE, which first prunes low-contribution primitives to a count derived from blending-weight coverage, then merges neighboring survivors into moment-matched Gaussians. Given a trained scene, target camera poses and intrinsics, and a primitive budget, SPARSE produces a reduced scene without images or fine-tuning. At 10&#8239;% of the original primitives on 3DGS-MCMC scenes, SPARSE improves on the strongest training-free baseline for each dataset by 1.3, 1.1 and 1.6&#8239;dB PSNR on <span class="nb">Mip-NeRF 360</span>, <span class="nb">Tanks &amp; Temples</span> and Deep Blending, respectively.</p></div>
+  </header>
+
+  <figure id="teaser">
+    <div class="teaser-bar">
+      <span>Gaussians kept</span>
+      <div class="timeline" role="group" aria-label="Retention ratio"></div>
+      <button class="playback" aria-label="Pause teaser">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause-icon" d="M5 3h3.5v14H5zM12 3h3.5v14H12z"/><path class="play-icon" d="M5 3l12 7-12 7z"/></svg>
+      </button>
+    </div>
+    <video muted loop playsinline aria-label="Synchronized camera orbits through six scenes at five retention ratios"></video>
+    <figcaption><b>Fig. 1</b> SPARSE at five retention ratios on Garden, Flowers, Truck, Bonsai, Kitchen and Room. Each scene follows one continuous camera path.</figcaption>
+  </figure>
+
+  <section id="results">
+    <h2>Quantitative results</h2>
+    <p class="statement">At 10% retention, SPARSE improves mean PSNR by <strong>1.11–1.59 dB</strong> over the strongest training-free baseline on each dataset.</p>
+    <table class="main-table">
+      <caption><b>Table 1</b> Mean test PSNR ↑ (dB) on 3DGS-MCMC scenes. Gains are relative to the best baseline at 10% retention.</caption>
+      <thead><tr><th scope="col">Dataset</th><th class="reference" scope="col">Full (100%)</th><th class="baseline-name" scope="col">Best baseline</th><th scope="col">Baseline <span>(10%)</span></th><th scope="col" class="ours">SPARSE <span>(10%)</span></th><th scope="col">Δ PSNR</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Mip-NeRF 360<small>NanoGS</small></th><td class="reference">28.25</td><td class="baseline-name">NanoGS</td><td>22.09</td><td class="ours">23.42</td><td class="delta">+1.33</td></tr>
+        <tr><th scope="row">Tanks &amp; Temples<small>LightGaussian</small></th><td class="reference">24.39</td><td class="baseline-name">LightGaussian</td><td>19.03</td><td class="ours">20.14</td><td class="delta">+1.11</td></tr>
+        <tr><th scope="row">Deep Blending<small>Opacity</small></th><td class="reference">29.16</td><td class="baseline-name">Opacity</td><td>25.79</td><td class="ours">27.38</td><td class="delta">+1.59</td></tr>
+      </tbody>
+    </table>
+    <details class="metrics">
+      <summary>All methods and metrics</summary>
+      <div id="datasets" class="select-row" role="group" aria-label="Dataset"></div>
+      <div id="all-scores"><table data-dataset="Mip-NeRF 360">
+        <caption>Mip-NeRF 360 · 10% retention. Full model shown for reference.</caption>
+        <thead><tr><th scope="col">Method</th><th scope="col">PSNR ↑ <span>(dB)</span></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+        <tbody>
+          <tr class="reference"><th scope="row">3DGS-MCMC</th><td>28.25</td><td>0.841</td><td>0.213</td></tr>
+          <tr><th scope="row">Random</th><td>13.11</td><td>0.363</td><td>0.580</td></tr>
+          <tr><th scope="row">Opacity</th><td>19.47</td><td>0.578</td><td>0.448</td></tr>
+          <tr><th scope="row">PUP 3D-GS</th><td>13.69</td><td>0.460</td><td>0.487</td></tr>
+          <tr><th scope="row">LightGaussian</th><td>19.41</td><td>0.600</td><td>0.436</td></tr>
+          <tr><th scope="row">REFINE</th><td>20.11</td><td>0.605</td><td>0.440</td></tr>
+          <tr><th scope="row">GHAP*</th><td>17.90</td><td>0.525</td><td>0.527</td></tr>
+          <tr><th scope="row">NanoGS</th><td>22.09</td><td>0.635</td><td>0.429</td></tr>
+          <tr class="sparse-row"><th scope="row">SPARSE</th><td><strong>23.42</strong></td><td><strong>0.660</strong></td><td><strong>0.401</strong></td></tr>
+        </tbody>
+      </table><p id="ghap" class="note">* GHAP failed on Stump. Its mean covers the remaining eight scenes.</p>
+      <table data-dataset="Tanks &amp; Temples" hidden>
+        <caption>Tanks &amp; Temples · 10% retention. Full model shown for reference.</caption>
+        <thead><tr><th scope="col">Method</th><th scope="col">PSNR ↑ <span>(dB)</span></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+        <tbody>
+          <tr class="reference"><th scope="row">3DGS-MCMC</th><td>24.39</td><td>0.865</td><td>0.174</td></tr>
+          <tr><th scope="row">Random</th><td>11.53</td><td>0.400</td><td>0.576</td></tr>
+          <tr><th scope="row">Opacity</th><td>18.55</td><td>0.667</td><td>0.402</td></tr>
+          <tr><th scope="row">PUP 3D-GS</th><td>11.72</td><td>0.539</td><td>0.435</td></tr>
+          <tr><th scope="row">LightGaussian</th><td>19.03</td><td><strong>0.688</strong></td><td><strong>0.373</strong></td></tr>
+          <tr><th scope="row">REFINE</th><td>18.79</td><td>0.670</td><td>0.399</td></tr>
+          <tr><th scope="row">GHAP</th><td>15.21</td><td>0.517</td><td>0.518</td></tr>
+          <tr><th scope="row">NanoGS</th><td>18.33</td><td>0.646</td><td>0.423</td></tr>
+          <tr class="sparse-row"><th scope="row">SPARSE</th><td><strong>20.14</strong></td><td>0.681</td><td>0.386</td></tr>
+        </tbody>
+      </table>
+      <table data-dataset="Deep Blending" hidden>
+        <caption>Deep Blending · 10% retention. Full model shown for reference.</caption>
+        <thead><tr><th scope="col">Method</th><th scope="col">PSNR ↑ <span>(dB)</span></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+        <tbody>
+          <tr class="reference"><th scope="row">3DGS-MCMC</th><td>29.16</td><td>0.910</td><td>0.311</td></tr>
+          <tr><th scope="row">Random</th><td>13.55</td><td>0.638</td><td>0.592</td></tr>
+          <tr><th scope="row">Opacity</th><td>25.79</td><td>0.852</td><td>0.402</td></tr>
+          <tr><th scope="row">PUP 3D-GS</th><td>13.88</td><td>0.639</td><td>0.512</td></tr>
+          <tr><th scope="row">LightGaussian</th><td>25.28</td><td>0.845</td><td>0.422</td></tr>
+          <tr><th scope="row">REFINE</th><td>25.69</td><td>0.852</td><td>0.407</td></tr>
+          <tr><th scope="row">GHAP</th><td>22.83</td><td>0.804</td><td>0.479</td></tr>
+          <tr><th scope="row">NanoGS</th><td>25.64</td><td>0.851</td><td>0.413</td></tr>
+          <tr class="sparse-row"><th scope="row">SPARSE</th><td><strong>27.38</strong></td><td><strong>0.873</strong></td><td><strong>0.380</strong></td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Each scene contributes equally after averaging its test views. All reductions use the same renderer without fine-tuning. LightGaussian and PUP use their pruning stages only. LPIPS uses VGG. Bold marks the best reduced model per metric.</p>
+    </details>
+  </section>
+
+  <section id="method">
+    <h2>Method</h2>
+    <div class="method-main">
+      <button id="player" type="button" aria-label="Play method video">
+        <video id="film" muted loop playsinline preload="metadata" width="1920" height="1080" poster="parallel-rays.webp" aria-label="SPARSE method, four lemmas and two reduction stages" src="full-demo.mp4"></video>
+      </button>
+      <div class="method-copy">
+        <h3>From bounds to reduction</h3>
+        <p>For colors in [0, 1], a Gaussian’s blending weight bounds the change in each pixel channel when that Gaussian is removed. For merging, moment matching minimizes the KL shape term of a spatial error bound.</p>
+        <div class="chapters" role="group" aria-label="Play video chapter">
+          <button data-start="3.5"><time>0:03</time>Ray bounds</button>
+          <button data-start="15.5"><time>0:15</time>Spatial bound</button>
+          <button data-start="20"><time>0:20</time>Stage I · Pruning</button>
+          <button data-start="25.5"><time>0:25</time>Stage II · Merging</button>
+        </div>
+      </div>
+    </div>
+    <table class="ablation">
+      <caption><b>Table 2</b> Stage ablation. Mean scores over 13 scenes. Each strategy independently reduces each scene to 10% retention.</caption>
+      <thead><tr><th scope="col">Strategy</th><th scope="col">PSNR ↑ <span>(dB)</span></th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Pruning only</th><td>20.26</td><td>0.651</td><td>0.424</td></tr>
+        <tr><th scope="row">Merging only</th><td>22.58</td><td>0.671</td><td>0.423</td></tr>
+        <tr class="ours"><th scope="row">Pruning + merging</th><td>23.53</td><td>0.696</td><td>0.396</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="comparison">
+    <div class="section-head">
+      <h2>Visual comparisons</h2>
+      <div class="modes select-row" role="group" aria-label="Comparison mode">
+        <button data-mode="baselines" aria-pressed="true">Baselines</button>
+        <button data-mode="budgets" aria-pressed="false">Retention budgets</button>
+        <button data-mode="stages" aria-pressed="false">Reduction stages</button>
+      </div>
+    </div>
+    <figure>
+      <div class="instrument">
+        <div id="scene-picker"></div>
+        <div class="display">
+          <div class="controls">
+            <div id="baseline-options"></div>
+            <div id="budget-options" hidden></div>
+            <div id="stage-options" hidden></div>
+          </div>
+          <div id="split"></div>
+          <div id="single" hidden></div>
+          <div class="readout" id="counts" aria-live="polite"></div>
+        </div>
+      </div>
+      <figcaption><b>Fig. 2</b> <span id="mode-description"></span> We hand-picked one test view per scene from views where SPARSE beat the strongest baseline in PSNR.</figcaption>
+    </figure>
+  </section>
+
+  <section id="views">
+    <h2>Targeted reduction</h2>
+    <p class="statement">Restricting Stage I to cameras in one quarter of the capture changes where the model preserves detail.</p>
+    <figure>
+      <div class="instrument sector">
+        <div class="camera">
+          <div id="sector-scenes"></div>
+          <img id="layout" loading="lazy" alt="">
+          <div id="positions"></div>
+          <div class="gain-row" aria-label="Mean PSNR change with sector targeting">
+            <div>Inside<strong>+1.2 dB</strong></div><div>Outside<strong>−6.6 dB</strong></div>
+          </div>
+          <p class="note">Mean PSNR change over 13 scenes and two sectors per scene at 10% retention, with a fixed handover at 30%.</p>
+        </div>
+        <div id="target"></div>
+      </div>
+      <figcaption><b>Fig. 3</b> All training cameras versus the blue sector. Stars mark held-out views. We show the largest gain inside the sector and the median loss outside it.</figcaption>
+    </figure>
+  </section>
+
+  <section id="citation">
+    <div class="section-head">
+      <h2>Citation</h2>
+      <div class="citation-actions">
+        <a id="download" download="denninger2026sparse.bib" hidden>Download .bib</a>
+        <button id="copy" aria-live="polite">Copy BibTeX</button>
+      </div>
+    </div>
+    <pre><code id="bibtex">@misc{denninger2026sparse,
+  title         = {{SPARSE}: Training-Free Splat Pruning And Merging with Ray and Spatial Error Bounds},
+  author        = {Denninger, Luis and Muhle, Dominik and Cremers, Daniel},
+  year          = {2026},
+  eprint        = {2612.45159},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  doi           = {10.48550/arXiv.2612.45159},
+  url           = {https://arxiv.org/abs/2612.45159}
+}</code></pre>
+  </section>
+</main>
+<footer class="wrap">
+  <span>Typefaces under the SIL Open Font License · <a href="static/fonts/OFL-STIXTwoText.txt">STIX Two Text</a> · <a href="static/fonts/OFL-Archivo.txt">Archivo</a></span>
+  <a href="#top">Back to top ↑</a>
+</footer>
+</body>
+</html>
